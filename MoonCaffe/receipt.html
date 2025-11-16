@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Struk Pesanan - Moon Caffe</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f7f6f2;
+      font-family: Arial, sans-serif;
+      padding: 30px;
+    }
+    .card {
+      max-width: 600px;
+      margin: auto;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="card p-4 text-center">
+    <h2>🧾 Struk Pesanan Moon Caffe</h2>
+    <hr>
+    <div id="receipt-content" class="text-start"></div>
+    <div class="mt-4">
+      <button class="btn btn-success" id="btnPesanLagi">Selesai</button>
+    </div>
+  </div>
+
+  <script>
+    // Ambil data pesanan terakhir dari localStorage
+    const data = localStorage.getItem("lastOrder");
+    const div = document.getElementById("receipt-content");
+
+    if (!data) {
+      div.innerHTML = "<p>Tidak ada data pesanan ditemukan.</p>";
+    } else {
+      const order = JSON.parse(data);
+      div.innerHTML = `
+        <p><b>Kode Pesanan:</b> ${order.kode}</p>
+        <p><b>Tanggal:</b> ${new Date(order.waktu).toLocaleString()}</p>
+        <p><b>Nama:</b> ${order.namaPelanggan || "-"}<br>
+           <b>Meja:</b> ${order.nomorMeja || "-"}</p>
+        <ul>
+          ${order.items.map(i => `
+            <li>${i.nama} x ${i.qty} - Rp ${(i.harga * i.qty).toLocaleString()}
+            ${i.note ? `<br><em>Catatan: ${i.note}</em>` : ""}</li>
+          `).join("")}
+        </ul>
+        <hr>
+        <p><b>Total:</b> Rp ${order.total.toLocaleString()}</p>
+        <p><b>Status:</b> ${order.status}</p>
+      `;
+    }
+
+    // Tombol "Pesan Lagi"
+    document.getElementById("btnPesanLagi").addEventListener("click", () => {
+      // Hapus data keranjang dan lastOrder agar bersih
+      localStorage.removeItem("cart");
+      localStorage.removeItem("lastOrder");
+      // Kembali ke halaman utama
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login - Moon Caffe</title>
+  <style>
+    :root {
+      --card: #fff;
+      --accent: #7a4f2b;
+    }
+
+    body {
+      background: #f4f1ec;
+      font-family: Inter, system-ui, Arial, sans-serif;
+    }
+
+    .topbar {
+      background: #ffffff;
+      padding: 12px 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .brand {
+      font-weight: 700;
+      color: #3e2f1c;
+    }
+
+    .login-box {
+      max-width: 380px;
+      margin: 80px auto;
+      background: var(--card);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    input,
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-sizing: border-box;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+
+    .small {
+      font-size: 0.9rem;
+      color: #666;
+    }
+  </style>
+
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">🌙 Moon Caffe - Login</div>
+  </header>
+
+  <div class="login-box">
+    <h3>Masuk ke Sistem</h3>
+    <input type="text" id="username" placeholder="Username" autocomplete="username">
+    <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+    <button id="loginBtn">Masuk</button>
+    <p id="msg" style="color:red;"></p>
+    <p class="small">Gunakan akun <b>admin / admin</b> untuk masuk ke halaman admin.</p>
+  </div>
+  <script>
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msg = document.getElementById("msg");
+
+      // ==============================
+      //   LOGIN DATABASE SEDERHANA
+      // ==============================
+      const users = {
+        "admin": { pass: "admin", role: "admin" },
+        "staff": { pass: "staff", role: "staff" },
+        // bisa tambah lagi di sini:
+        // "kasir": { pass: "kasir123", role: "kasir" }
+      };
+
+      // cek apakah username ada
+      if (!users[username]) {
+        msg.textContent = "❌ Username tidak ditemukan!";
+        return;
+      }
+
+      // cek password
+      if (users[username].pass !== password) {
+        msg.textContent = "❌ Password salah!";
+        return;
+      }
+
+      // login sukses → simpan sesi
+      sessionStorage.setItem("loggedInUser", username);
+      sessionStorage.setItem("role", users[username].role);
+
+      // redirect sesuai role
+      if (users[username].role === "admin") {
+        window.location.href = "admin.html";
+      } else if (users[username].role === "staff") {
+        window.location.href = "dapur.html";
+      }
+    });
+
+    // tekan Enter langsung login
+    ["username", "password"].forEach(id => {
+      document.getElementById(id).addEventListener("keypress", e => {
+        if (e.key === "Enter") document.getElementById("loginBtn").click();
+      });
+    });
+  </script>
+
+  <!-- <script>
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msg = document.getElementById("msg");
+
+      // Akun tetap
+      const adminUser = "admin";
+      const adminPass = "admin";
+
+      if (username === adminUser && password === adminPass) {
+        // Simpan status login (optional)
+        sessionStorage.setItem("loggedInUser", username);
+        // Arahkan ke halaman admin
+        window.location.href = "admin.html";
+      } else {
+        msg.textContent = "❌ Username atau password salah!";
+      }
+    });
+
+    // tekan Enter langsung login
+    ["username", "password"].forEach(id => {
+      document.getElementById(id).addEventListener("keypress", e => {
+        if (e.key === "Enter") document.getElementById("loginBtn").click();
+      });
+    });
+  </script> -->
+
+</body>
+
+</html>
+
+<!-- <!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login - Moon Caffe</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .login-box {
+      max-width: 380px;
+      margin: 80px auto;
+      background: var(--card);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    input,
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">🌙 Moon Caffe - Login</div>
+  </header>
+  <div class="login-box">
+    <h3>Masuk ke Sistem</h3>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button id="loginBtn">Masuk</button>
+    <p id="msg" style="color:red;"></p>
+  </div>
+
+  <script>
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+      const res = await fetch("api/login.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: user, password: pass })
+      });
+      const data = await res.json();
+      if (data.success) {
+        if (data.role === "admin") location.href = "admin.html";
+        else if (data.role === "dapur") location.href = "dapur.html";
+      } else {
+        document.getElementById("msg").innerText = data.message || "Login gagal!";
+      }
+    });
+  </script>
+</body>
+
+</html> -->

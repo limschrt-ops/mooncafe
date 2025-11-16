@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 🔥 WAJIB untuk mobile -->
+  <title>Moon Caffe - Self Order</title>
+
+  <!-- CSS Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* ====== LAYOUT RESPONSIVE ====== */
+    body {
+      padding: 10px;
+    }
+
+    .layout {
+      display: flex;
+      gap: 20px;
+    }
+
+    #menu {
+      flex: 3;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+    }
+
+    #cart {
+      flex: 1.2;
+      border: 1px solid #ccc;
+      padding: 15px;
+      border-radius: 10px;
+      height: fit-content;
+    }
+
+    /* ===== MOBILE MODE ===== */
+    @media (max-width: 768px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      #menu {
+        grid-template-columns: repeat(2, 1fr); /* 2 kolom di HP */
+      }
+
+      #cart {
+        width: 100%;
+      }
+
+      #identitas input {
+        width: 90% !important;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #menu {
+        grid-template-columns: repeat(1, 1fr); /* 1 kolom di layar sangat kecil */
+      }
+    }
+
+    /* QRIS responsif */
+    #payment img {
+      max-width: 90%;
+      height: auto;
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+
+<body onload="initCustomer()">
+
+  <h1 class="text-center">🌙 Moon Caffe Self Order</h1>
+
+  <!-- IDENTITAS -->
+  <div id="identitas" class="text-center mb-3">
+    <h3>🧾 Identitas Pemesan</h3>
+    <input type="text" id="namaPelanggan" placeholder="Nama Anda" required
+      style="padding:8px; width:20%; margin:5px;">
+    <input type="number" id="nomorMeja" placeholder="Nomor Meja" required
+      style="padding:8px; width:20%; margin:5px;">
+  </div>
+
+  <!-- LAYOUT MENU + CART -->
+  <div class="layout">
+    <div id="menu"></div>
+
+    <div id="cart">
+      <h2>Keranjang</h2>
+      <ul id="cart-items"></ul>
+
+      <p><b>Total:</b> Rp <span id="total">0</span></p>
+
+      <button id="resetCart" class="btn btn-danger w-100 mb-2">Hapus Semua</button>
+      <button id="pay" class="btn btn-success w-100">Bayar QRIS</button>
+    </div>
+  </div>
+
+  <!-- QRIS FULLSCREEN -->
+  <div id="payment" style="display:none; text-align:center;">
+    <h2 style="color:black;">Pembayaran QRIS</h2>
+    <p style="color:black;">Kode Pesanan: <b id="kode"></b></p>
+    <div class="qr" id="qr"></div>
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+
+</html>

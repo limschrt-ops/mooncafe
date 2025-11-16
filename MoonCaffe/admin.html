@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel - Moon Caffe</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background: #f8f5f0;
+      font-family: "Poppins", sans-serif;
+      color: black;
+    }
+
+    .admin-container {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar kiri */
+    .sidebar {
+      background: #3e2f1c;
+      color: white;
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .sidebar button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: none;
+      background: #5a4127;
+      color: white;
+      border-radius: 6px;
+      transition: background 0.3s;
+    }
+
+    .sidebar button:hover {
+      background: #7a5735;
+    }
+
+    /* Konten kanan */
+    .content {
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Tabel dan daftar */
+    #orders,
+    #stok {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+    }
+
+    #orders {
+      max-height: 400px;
+      overflow-y: auto;
+      /* ✅ Scroll riwayat */
+    }
+
+    .order-card {
+      border-bottom: 1px solid #eee;
+      padding: 10px 0;
+    }
+
+    .order-card:last-child {
+      border-bottom: none;
+    }
+
+    .order-card h4 {
+      color: black;
+    }
+
+    .stok-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      padding: 6px 0;
+    }
+
+    .stok-item button {
+      background: #5a4127;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 10px;
+    }
+
+    .stok-item button:hover {
+      background: #7a5735;
+    }
+
+    .update-time {
+      font-size: 0.9em;
+      color: gray;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body onload="initAdmin()">
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <div class="sidebar"> 
+      <h2>☕ Moon Admin</h2>
+      <button onclick="showSection('stokSection')">📦 Stok Menu</button>
+      <button onclick="showSection('orderSection')">💰 Riwayat Pesanan</button>
+      <button onclick="showSection('laporanSection')">📊 Laporan Pendapatan</button>
+      <button onclick="logout()">🚪 Logout</button>
+    </div>
+
+    <!-- Konten -->
+    <div class="content">
+      <!-- STOK -->
+      <div id="stokSection" class="section active">
+        <h3>📦 Manajemen Stok Menu</h3>
+        <div id="stok"></div>
+      </div>
+
+      <!-- PESANAN -->
+      <div id="orderSection" class="section" style="color: white;">
+        <h3>💰 Riwayat Pesanan</h3>
+        <div id="orders"></div>
+        <p class="update-time" id="updateTime"></p>
+      </div>
+
+      <!-- LAPORAN -->
+      <div id="laporanSection" class="section">
+        <h3>📊 Riwayat & Laporan Penjualan</h3>
+
+        <div class="d-flex gap-3 align-items-center flex-wrap mb-3">
+          <select id="filterType" class="form-select w-auto" onchange="updateFilterInputs()">
+            <option value="tanggal">Per Tanggal</option>
+            <option value="bulan">Per Bulan</option>
+            <option value="tahun">Per Tahun</option>
+          </select>
+
+          <!-- Filter tanggal -->
+          <input type="date" id="filterDate" class="form-control w-auto" onchange="generateLaporan()">
+
+          <!-- Filter bulan -->
+          <input type="month" id="filterMonth" class="form-control w-auto" style="display:none;"
+            onchange="generateLaporan()">
+
+          <!-- Filter tahun -->
+          <input type="number" id="filterYear" class="form-control w-auto" min="2000" max="2100" style="display:none;"
+            value="2025" onchange="generateLaporan()">
+        </div>
+
+        <div id="laporanContainer"
+          style="max-height:400px; overflow-y:auto; border:1px solid #ccc; border-radius:8px; padding:10px;">
+          <table class="table table-bordered table-striped mb-0">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kode Pesanan</th>
+                <th>Item</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="laporanBody"></tbody>
+          </table>
+        </div>
+
+        <p class="mt-3"><b>Total Pendapatan:</b> Rp <span id="totalPendapatan">0</span></p>
+      </div>
+
+      <!-- LAPORAN
+      <div id="laporanSection" class="section">
+        <h3>📊 Laporan Pendapatan</h3>
+        <label>Pilih Tanggal:</label>
+        <input type="date" id="filterDate" onchange="filterLaporan()">
+        <div id="laporan" class="mt-3"></div>
+        <p><b>Total Pendapatan:</b> Rp <span id="totalPendapatan">0</span></p>
+      </div> -->
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Navigasi antar section
+    function showSection(id) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+  </script>
+</body>
+
+</html>
+
+<!-- <!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Moon Caffe - Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body onload="initAdmin()">
+  <h1>💼 Kasir / Admin - Moon Caffe</h1>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>📦 Daftar Pesanan (Realtime)</h2>
+    <button onclick="manualReload()">🔄 Reload Manual</button>
+  </div>
+  <p id="updateTime" style="color:#666;font-size:13px;"></p>
+  <div id="orders" class="order-list"></div>
+
+  <h2>📊 Stok Menu</h2>
+  <div id="stok"></div>
+
+  <h2>🧾 Laporan Transaksi</h2>
+  <label>Pilih tanggal: <input type="date" id="filterDate"></label>
+  <button onclick="filterLaporan()">Tampilkan</button>
+  <button onclick="resetFilter()">Tampilkan Semua</button>
+
+  <div id="laporan"></div>
+  <p><b>Total Pendapatan:</b> Rp <span id="totalPendapatan">0</span></p>
+
+  <script src="script.js"></script>
+</body>
+</html> -->
